@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chemie – Verhältnisformeln am Atommodell</title>
+  <style>
+    :root {
+      --bg1: #0f172a;
+      --bg2: #1e293b;
+      --panel: rgba(15, 23, 42, 0.82);
+      --panel-2: rgba(30, 41, 59, 0.94);
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #e5eefb;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #fb7185;
+      --bond: #f8fafc;
+      --bond-glow: rgba(56, 189, 248, 0.45);
+      --shadow: 0 12px 40px rgba(0,0,0,0.35);
+      --grid: rgba(255,255,255,0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,0.18), transparent 25%),
+        radial-gradient(circle at top right, rgba(34,197,94,0.12), transparent 22%),
+        linear-gradient(135deg, var(--bg1), #111827 45%, var(--bg2));
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      height: 100vh;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 18px 18px 10px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent);
+    }
+
+    .sidebar h1 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+      line-height: 1.25;
+    }
+
+    .sidebar p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.35;
+    }
+
+    .controls {
+      padding: 14px 16px;
+      display: grid;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button, select {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    select {
+      appearance: none;
+      min-width: 0;
+    }
+
+    button {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    button:hover, select:hover {
+      transform: translateY(-1px);
+      border-color: rgba(56,189,248,0.45);
+      box-shadow: 0 0 0 3px rgba(56,189,248,0.12);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, rgba(56,189,248,0.35), rgba(14,165,233,0.18));
+    }
+
+    button.success {
+      background: linear-gradient(135deg, rgba(34,197,94,0.28), rgba(22,163,74,0.16));
+    }
+
+    button.danger {
+      background: linear-gradient(135deg, rgba(251,113,133,0.28), rgba(244,63,94,0.16));
+    }
+
+    .legend, .formula-box, .hint-box {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .atom-menu {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stability-box {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.08);
+    }
+
+    .status-dot.stable {
+      background: rgba(34,197,94,0.95);
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.16);
+    }
+
+    .status-dot.unstable {
+      background: rgba(251,191,36,0.95);
+      box-shadow: 0 0 0 3px rgba(251,191,36,0.14);
+    }
+
+    .formula-box h2, .legend h2, .palette h2, .hint-box h2 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+    }
+
+    .formula-output {
+      font-size: 1.6rem;
+      font-weight: 700;
+      min-height: 2rem;
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+
+    .mini-note {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+
+    .palette {
+      padding: 14px 16px 18px;
+      overflow: auto;
+      flex: 1;
+    }
+
+    .group-title {
+      margin: 16px 0 8px;
+      color: #93c5fd;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .element-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .element-card {
+      padding: 10px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+      transition: 0.18s ease;
+      min-height: 72px;
+      display: grid;
+      gap: 4px;
+      align-content: center;
+    }
+
+    .element-card:hover {
+      transform: translateY(-2px) scale(1.01);
+      border-color: rgba(56,189,248,0.45);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+
+    .el-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .el-symbol {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .el-name {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .el-meta {
+      font-size: 0.76rem;
+      color: #bfdbfe;
+    }
+
+    .workspace-wrap {
+      position: relative;
+      overflow: hidden;
+      background: var(--panel-2);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    #workspace {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .workspace-overlay {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .badge {
+      pointer-events: auto;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.72);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+
+    .atom-group-highlight {
+      position: absolute;
+      border-radius: 28px;
+      pointer-events: none;
+      z-index: 1;
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: 0.2s ease;
+    }
+
+    .atom-group-highlight.stable {
+      background: radial-gradient(circle at center, rgba(34,197,94,0.18), rgba(34,197,94,0.08) 55%, rgba(34,197,94,0.02) 78%, transparent 100%);
+      box-shadow: 0 0 0 1px rgba(34,197,94,0.16), 0 0 30px rgba(34,197,94,0.12) inset;
+    }
+
+    .atom-group-highlight.unstable {
+      background: radial-gradient(circle at center, rgba(251,191,36,0.16), rgba(251,191,36,0.07) 55%, rgba(251,191,36,0.02) 78%, transparent 100%);
+      box-shadow: 0 0 0 1px rgba(251,191,36,0.14), 0 0 28px rgba(251,191,36,0.1) inset;
+    }
+
+    .atom {
+      position: absolute;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+      transform-origin: center center;
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.25));
+    }
+
+    .atom.dragging { cursor: grabbing; z-index: 15 !important; }
+
+    .atom-core {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      color: #fff;
+      font-weight: 800;
+      border: 2px solid rgba(255,255,255,0.45);
+      box-shadow:
+        inset 0 10px 20px rgba(255,255,255,0.15),
+        inset 0 -12px 18px rgba(0,0,0,0.18),
+        0 0 0 4px rgba(255,255,255,0.04);
+      overflow: hidden;
+      pointer-events: auto;
+    }
+
+    .atom-symbol {
+      font-size: 1.05rem;
+      line-height: 1;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    .atom-valency {
+      font-size: 0.68rem;
+      opacity: 0.95;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    .arm {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .arm-line {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--arm-length, 18px);
+      height: 4px;
+      transform-origin: 0 50%;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.7), rgba(255,255,255,0.16));
+      box-shadow: 0 0 10px rgba(255,255,255,0.15);
+    }
+
+    .arm-tip {
+      position: absolute;
+      left: calc(50% + var(--arm-length, 18px));
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid rgba(15,23,42,0.45);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.12);
+    }
+
+    .arm.used .arm-line {
+      background: linear-gradient(90deg, rgba(248,250,252,0.9), rgba(56,189,248,0.75));
+      box-shadow: 0 0 12px rgba(56,189,248,0.3);
+    }
+
+    .arm.used .arm-tip {
+      background: #7dd3fc;
+    }
+
+    .arm.highlight .arm-tip {
+      background: #22c55e;
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    .rotator {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.7);
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(56,189,248,0.95));
+      box-shadow: 0 0 0 3px rgba(56,189,248,0.15), 0 4px 12px rgba(0,0,0,0.25);
+      cursor: alias;
+      z-index: 3;
+    }
+
+    .rotator:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      box-shadow: 0 0 0 4px rgba(56,189,248,0.22), 0 6px 18px rgba(0,0,0,0.28);
+    }
+
+    .rotator.used {
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,1), rgba(34,197,94,0.9));
+      cursor: grab;
+    }
+
+    .rotator.free {
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,1), rgba(251,191,36,0.9));
+      cursor: grab;
+    }
+
+    svg#bondLayer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .bond-line {
+      stroke: var(--bond);
+      stroke-width: 6;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 8px var(--bond-glow));
+      opacity: 0.95;
+    }
+
+    .bond-hit {
+      stroke: transparent;
+      stroke-width: 22;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .qr-modal {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(8px);
+      z-index: 30;
+      padding: 20px;
+    }
+
+    .qr-modal.open { display: flex; }
+
+    .qr-card {
+      width: min(420px, 100%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .qr-card h3 { margin: 0 0 8px; }
+    .qr-card p { color: var(--muted); font-size: 0.92rem; line-height: 1.35; }
+
+    .qr-box {
+      width: 240px;
+      height: 240px;
+      border-radius: 18px;
+      margin: 14px auto;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      padding: 12px;
+    }
+
+    .qr-box img { max-width: 100%; max-height: 100%; display: block; }
+
+    .url-box {
+      margin-top: 12px;
+      padding: 10px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 14px;
+      word-break: break-all;
+      color: #cbd5e1;
+      font-size: 0.86rem;
+    }
+
+    .footer-note {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      z-index: 20;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(15,23,42,0.78);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      max-width: 420px;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(280px, auto) 1fr;
+      }
+      .sidebar {
+        max-height: 46vh;
+      }
+      .footer-note { max-width: calc(100% - 36px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar panel">
+      <div class="sidebar-header">
+        <h1>Verhältnisformeln am Atommodell</h1>
+        <p>
+          Ziehe Atome auf die Arbeitsfläche. Nähere freie Bindungsärmchen einander an, damit sie einrasten.
+          Über die kleinen Drehpunkte an den Armen kannst du Bindungen und freie Arme um die Atome herum rotieren.
+        </p>
+      </div>
+
+      <div class="controls">
+        <div class="row">
+          <button class="primary" id="btnCenter">Atome mittig verteilen</button>
+          <button id="btnClear">Arbeitsfläche leeren</button>
+        </div>
+        <div class="row">
+          <button class="success" id="btnFormula">Formel der Auswahl anzeigen</button>
+          <button class="danger" id="btnDeleteSelection">Auswahl löschen</button>
+        </div>
+        <div class="row">
+          <button id="btnQR">QR-Code zur aktuellen Seite</button>
+        </div>
+      </div>
+
+      <div class="atom-menu">
+        <h2>Atome über Menü hinzufügen</h2>
+        <div class="mini-note">Wähle ein Element aus dem Menü und füge es gezielt zur Arbeitsfläche hinzu.</div>
+        <div class="menu-grid">
+          <select id="atomSelect"></select>
+          <button id="btnAddSelected">Hinzufügen</button>
+        </div>
+      </div>
+
+      <div class="formula-box">
+        <h2>Aktuelle Verhältnisformel</h2>
+        <div class="formula-output" id="formulaOutput">–</div>
+        <div class="mini-note" id="formulaDetail">
+          Klicke ein Atom oder eine verbundene Gruppe an. Die Formel wird aus allen Atomen des verbundenen Teilchens gebildet.
+        </div>
+      </div>
+
+      <div class="stability-box">
+        <h2>Stabilität der Verbindung</h2>
+        <div class="mini-note" id="stabilityText">Noch keine Auswahl.</div>
+        <div class="status-chip"><span class="status-dot" id="stabilityDot"></span><span id="stabilityLabel">–</span></div>
+      </div>
+
+      <div class="hint-box">
+        <h2>Hinweise</h2>
+        <div class="mini-note">
+          • Gelbe/grüne Drehpunkte können mit der Maus oder per Touch bewegt werden.<br>
+          • Freie Arme lassen sich einzeln drehen.<br>
+          • Bereits gebundene Arme drehen die komplette Gegenseite um das Atom herum mit.<br>
+          • Ein Klick auf eine Bindung trennt diese wieder.<br>
+          • So lassen sich auch Doppelbindungen wie bei einem vereinfachten MgO-Modell sichtbar anordnen.
+        </div>
+      </div>
+
+      <div class="legend">
+        <h2>Farblegende</h2>
+        <div class="mini-note">
+          Blau: Wasserstoff · Grau: Edelgase · Grün: Halogene · Gelb: Schwefelgruppe · Orange: Phosphor · Rot: Sauerstoffgruppe · Türkis: Metalle
+        </div>
+      </div>
+
+      <div class="palette">
+        <h2>Elemente hinzufügen</h2>
+        <div id="paletteContent"></div>
+      </div>
+    </aside>
+
+    <main class="workspace-wrap">
+      <div class="workspace-overlay">
+        <div class="badge" id="countBadge">0 Atome auf der Fläche</div>
+        <div class="badge">Tipp: Drehpunkte auf den Bindungsarmen ziehen, um Bindungen um ein Atom zu rotieren.</div>
+      </div>
+
+      <svg id="bondLayer"></svg>
+      <div id="groupHighlightLayer"></div>
+      <div id="workspace"></div>
+
+      <div class="footer-note">
+        Didaktischer Fokus: Durch Verschieben und Drehen erkennen Lernende, in welchem Zahlenverhältnis Atome kombiniert werden,
+        damit möglichst viele Bindungsmöglichkeiten genutzt werden. Gleichzeitig wird deutlich, dass die räumliche Anordnung veränderbar ist.
+      </div>
+
+      <div class="qr-modal" id="qrModal">
+        <div class="qr-card">
+          <h3>QR-Code zur aktuellen Website</h3>
+          <p>Dieser Code verweist auf die aktuell geöffnete Adresse. Beim Hosting über GitHub Pages kann die Seite so direkt aufgerufen werden.</p>
+          <div class="qr-box"><img id="qrImage" alt="QR-Code zur aktuellen Website" /></div>
+          <div class="url-box" id="currentUrl"></div>
+          <div class="row" style="justify-content:center; margin-top:14px;">
+            <button id="btnCloseQR">Schließen</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const ELEMENTS = [
+      { symbol: 'H', name: 'Wasserstoff', valency: 1, radius: 26, color: '#60a5fa', category: 'Erste 18 Elemente', order: 1 },
+      { symbol: 'He', name: 'Helium', valency: 0, radius: 22, color: '#94a3b8', category: 'Erste 18 Elemente', order: 2 },
+      { symbol: 'Li', name: 'Lithium', valency: 1, radius: 34, color: '#14b8a6', category: 'Erste 18 Elemente', order: 3 },
+      { symbol: 'Be', name: 'Beryllium', valency: 2, radius: 32, color: '#2dd4bf', category: 'Erste 18 Elemente', order: 4 },
+      { symbol: 'B', name: 'Bor', valency: 3, radius: 30, color: '#f59e0b', category: 'Erste 18 Elemente', order: 5 },
+      { symbol: 'C', name: 'Kohlenstoff', valency: 4, radius: 31, color: '#64748b', category: 'Erste 18 Elemente', order: 6 },
+      { symbol: 'N', name: 'Stickstoff', valency: 3, radius: 29, color: '#7c3aed', category: 'Erste 18 Elemente', order: 7 },
+      { symbol: 'O', name: 'Sauerstoff', valency: 2, radius: 28, color: '#ef4444', category: 'Erste 18 Elemente', order: 8 },
+      { symbol: 'F', name: 'Fluor', valency: 1, radius: 27, color: '#22c55e', category: 'Erste 18 Elemente', order: 9 },
+      { symbol: 'Ne', name: 'Neon', valency: 0, radius: 24, color: '#94a3b8', category: 'Erste 18 Elemente', order: 10 },
+      { symbol: 'Na', name: 'Natrium', valency: 1, radius: 37, color: '#0ea5e9', category: 'Erste 18 Elemente', order: 11 },
+      { symbol: 'Mg', name: 'Magnesium', valency: 2, radius: 35, color: '#06b6d4', category: 'Erste 18 Elemente', order: 12 },
+      { symbol: 'Al', name: 'Aluminium', valency: 3, radius: 34, color: '#38bdf8', category: 'Erste 18 Elemente', order: 13 },
+      { symbol: 'Si', name: 'Silicium', valency: 4, radius: 33, color: '#a78bfa', category: 'Erste 18 Elemente', order: 14 },
+      { symbol: 'P', name: 'Phosphor', valency: 3, radius: 32, color: '#f97316', category: 'Erste 18 Elemente', order: 15 },
+      { symbol: 'S', name: 'Schwefel', valency: 2, radius: 31, color: '#facc15', category: 'Erste 18 Elemente', order: 16 },
+      { symbol: 'Cl', name: 'Chlor', valency: 1, radius: 30, color: '#22c55e', category: 'Erste 18 Elemente', order: 17 },
+      { symbol: 'Ar', name: 'Argon', valency: 0, radius: 27, color: '#94a3b8', category: 'Erste 18 Elemente', order: 18 },
+      { symbol: 'Br', name: 'Brom', valency: 1, radius: 34, color: '#16a34a', category: 'Wichtige Säurebildner / Ergänzung', order: 35 },
+      { symbol: 'I', name: 'Iod', valency: 1, radius: 38, color: '#15803d', category: 'Wichtige Säurebildner / Ergänzung', order: 53 }
+    ];
+
+    const workspace = document.getElementById('workspace');
+    const bondLayer = document.getElementById('bondLayer');
+    const paletteContent = document.getElementById('paletteContent');
+    const formulaOutput = document.getElementById('formulaOutput');
+    const atomSelect = document.getElementById('atomSelect');
+    const groupHighlightLayer = document.getElementById('groupHighlightLayer');
+    const stabilityText = document.getElementById('stabilityText');
+    const stabilityDot = document.getElementById('stabilityDot');
+    const stabilityLabel = document.getElementById('stabilityLabel');
+    const formulaDetail = document.getElementById('formulaDetail');
+    const countBadge = document.getElementById('countBadge');
+    const qrModal = document.getElementById('qrModal');
+    const qrImage = document.getElementById('qrImage');
+    const currentUrl = document.getElementById('currentUrl');
+
+    let atomIdCounter = 1;
+    let bondIdCounter = 1;
+    let atoms = [];
+    let bonds = [];
+    let selectedAtomId = null;
+    let dragState = null;
+    let rotateState = null;
+
+    function subscriptNumber(n) {
+      return String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[Number(d)]);
+    }
+
+    function normalizeAngle(angle) {
+      while (angle <= -Math.PI) angle += Math.PI * 2;
+      while (angle > Math.PI) angle -= Math.PI * 2;
+      return angle;
+    }
+
+    function angleFromCenter(atom, clientX, clientY) {
+      const rect = workspace.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      return Math.atan2(y - atom.y, x - atom.x);
+    }
+
+    function createPalette() {
+      const categories = [...new Set(ELEMENTS.map(e => e.category))];
+      paletteContent.innerHTML = '';
+      atomSelect.innerHTML = '';
+
+      categories.forEach(category => {
+        const title = document.createElement('div');
+        title.className = 'group-title';
+        title.textContent = category;
+        paletteContent.appendChild(title);
+
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = category;
+
+        const grid = document.createElement('div');
+        grid.className = 'element-grid';
+
+        ELEMENTS.filter(e => e.category === category)
+          .sort((a, b) => a.order - b.order)
+          .forEach(element => {
+            const option = document.createElement('option');
+            option.value = element.symbol;
+            option.textContent = `${element.symbol} – ${element.name} (W ${element.valency})`;
+            optgroup.appendChild(option);
+
+            const card = document.createElement('button');
+            card.className = 'element-card';
+            card.type = 'button';
+            card.innerHTML = `
+              <div class="el-top">
+                <span class="el-symbol">${element.symbol}</span>
+                <span class="el-meta">W ${element.valency}</span>
+              </div>
+              <div class="el-name">${element.name}</div>
+              <div class="el-meta">Radius ${element.radius}</div>
+            `;
+            card.addEventListener('click', () => addAtom(element));
+            grid.appendChild(card);
+          });
+
+        atomSelect.appendChild(optgroup);
+        paletteContent.appendChild(grid);
+      });
+    }
+
+    function addAtom(element, x = null, y = null) {
+      const rect = workspace.getBoundingClientRect();
+      const px = x ?? Math.max(50, Math.min(rect.width - 120, rect.width * 0.58 + (Math.random() * 140 - 70)));
+      const py = y ?? Math.max(50, Math.min(rect.height - 120, rect.height * 0.45 + (Math.random() * 140 - 70)));
+
+      const atom = {
+        id: atomIdCounter++,
+        ...element,
+        x: px,
+        y: py,
+        size: element.radius * 2,
+        arms: [],
+        el: null
+      };
+
+      atom.el = buildAtomElement(atom);
+      workspace.appendChild(atom.el);
+      atoms.push(atom);
+      initializeArms(atom);
+      positionAtom(atom);
+      updateAtomArmVisuals(atom);
+      updateCounts();
+      selectAtom(atom.id);
+      updateBonds();
+    }
+
+    function buildAtomElement(atom) {
+      const el = document.createElement('div');
+      el.className = 'atom';
+      el.dataset.atomId = atom.id;
+      el.style.width = atom.size + 'px';
+      el.style.height = atom.size + 'px';
+      el.style.zIndex = String(5 + atom.id);
+
+      const core = document.createElement('div');
+      core.className = 'atom-core';
+      core.style.background = `radial-gradient(circle at 30% 28%, rgba(255,255,255,0.35), transparent 25%), linear-gradient(145deg, ${atom.color}, color-mix(in srgb, ${atom.color} 72%, black))`;
+      core.innerHTML = `
+        <div class="atom-symbol">${atom.symbol}</div>
+        <div class="atom-valency">W ${atom.valency}</div>
+      `;
+      core.addEventListener('pointerdown', onPointerDownAtom);
+      core.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        selectAtom(atom.id);
+      });
+      el.appendChild(core);
+      return el;
+    }
+
+    function initializeArms(atom) {
+      const armCount = atom.valency;
+      for (let i = 0; i < armCount; i++) {
+        const angle = armCount === 1 ? 0 : (-Math.PI / 2 + (Math.PI * 2 / armCount) * i);
+        const armLength = Math.max(14, Math.round(atom.radius * 0.7));
+        const armEl = document.createElement('div');
+        armEl.className = 'arm';
+        armEl.innerHTML = `<div class="arm-line"></div><div class="arm-tip"></div>`;
+        armEl.style.setProperty('--arm-length', `${armLength}px`);
+        atom.el.appendChild(armEl);
+
+        const rotator = document.createElement('div');
+        rotator.className = 'rotator free';
+        rotator.title = 'Arm oder Bindung drehen';
+        atom.el.appendChild(rotator);
+
+        const arm = {
+          index: i,
+          angle,
+          usedBy: null,
+          el: armEl,
+          rotatorEl: rotator,
+          armLength
+        };
+
+        rotator.addEventListener('pointerdown', (ev) => onPointerDownRotator(ev, atom.id, arm.index));
+        atom.arms.push(arm);
+      }
+    }
+
+    function updateAtomArmVisuals(atom) {
+      atom.arms.forEach(arm => {
+        const cx = atom.radius + Math.cos(arm.angle) * atom.radius;
+        const cy = atom.radius + Math.sin(arm.angle) * atom.radius;
+        arm.el.style.left = `${cx}px`;
+        arm.el.style.top = `${cy}px`;
+        arm.el.style.transform = `translate(-50%, -50%) rotate(${arm.angle}rad)`;
+
+        const rotDist = atom.radius + arm.armLength + 16;
+        const rx = atom.radius + Math.cos(arm.angle) * rotDist;
+        const ry = atom.radius + Math.sin(arm.angle) * rotDist;
+        arm.rotatorEl.style.left = `${rx}px`;
+        arm.rotatorEl.style.top = `${ry}px`;
+        arm.rotatorEl.classList.toggle('used', !!arm.usedBy);
+        arm.rotatorEl.classList.toggle('free', !arm.usedBy);
+      });
+    }
+
+    function positionAtom(atom) {
+      atom.el.style.left = `${atom.x - atom.radius}px`;
+      atom.el.style.top = `${atom.y - atom.radius}px`;
+    }
+
+    function getAtomById(id) {
+      return atoms.find(a => a.id === id) || null;
+    }
+
+    function getBondById(id) {
+      return bonds.find(b => b.id === id) || null;
+    }
+
+    function getFreeArms(atom) {
+      return atom.arms.filter(a => !a.usedBy);
+    }
+
+    function getArmTipPosition(atom, arm) {
+      const dist = atom.radius + arm.armLength;
+      return {
+        x: atom.x + Math.cos(arm.angle) * dist,
+        y: atom.y + Math.sin(arm.angle) * dist
+      };
+    }
+
+    function onPointerDownAtom(ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const atomId = Number(ev.currentTarget.parentElement.dataset.atomId);
+      const atom = getAtomById(atomId);
+      if (!atom) return;
+
+      selectAtom(atom.id);
+      const group = getConnectedAtomIds(atom.id);
+      const startPositions = {};
+      group.forEach(id => {
+        const a = getAtomById(id);
+        startPositions[id] = { x: a.x, y: a.y };
+      });
+
+      dragState = {
+        pointerId: ev.pointerId,
+        anchorX: ev.clientX,
+        anchorY: ev.clientY,
+        group,
+        startPositions,
+        moved: false,
+        draggedAtomId: atom.id
+      };
+
+      group.forEach(id => getAtomById(id)?.el.classList.add('dragging'));
+      ev.currentTarget.setPointerCapture(ev.pointerId);
+    }
+
+    function onPointerDownRotator(ev, atomId, armIndex) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const atom = getAtomById(atomId);
+      const arm = atom?.arms[armIndex];
+      if (!atom || !arm) return;
+
+      selectAtom(atom.id);
+      const startPointerAngle = angleFromCenter(atom, ev.clientX, ev.clientY);
+      let mode = 'free';
+      let bond = null;
+      let otherAtom = null;
+      let otherArm = null;
+      let rotatingIds = [atom.id];
+      let fixedGroupIds = [];
+      let startAngles = [{ atomId: atom.id, armIndex: arm.index, angle: arm.angle }];
+
+      if (arm.usedBy) {
+        bond = getBondById(arm.usedBy);
+        const otherAtomId = bond.aAtomId === atom.id ? bond.bAtomId : bond.aAtomId;
+        const otherArmIndex = bond.aAtomId === atom.id ? bond.bArmIndex : bond.aArmIndex;
+        otherAtom = getAtomById(otherAtomId);
+        otherArm = otherAtom.arms[otherArmIndex];
+
+        const fixedGroupSet = new Set(getConnectedAtomIds(atom.id));
+        fixedGroupSet.delete(otherAtom.id);
+        fixedGroupIds = [...fixedGroupSet];
+        rotatingIds = getConnectedAtomIds(otherAtom.id).filter(id => !fixedGroupSet.has(id));
+        if (!rotatingIds.includes(otherAtom.id)) rotatingIds.push(otherAtom.id);
+
+        mode = 'bond';
+        startAngles.push({ atomId: otherAtom.id, armIndex: otherArm.index, angle: otherArm.angle });
+      }
+
+      rotateState = {
+        pointerId: ev.pointerId,
+        mode,
+        atomId,
+        armIndex,
+        startPointerAngle,
+        startAngles,
+        bond,
+        rotatingIds,
+        fixedGroupIds,
+        pivotAtomId: atom.id,
+        otherAtomId: otherAtom?.id ?? null,
+        otherArmIndex: otherArm?.index ?? null
+      };
+
+      ev.currentTarget.setPointerCapture(ev.pointerId);
+    }
+
+    workspace.addEventListener('pointermove', (ev) => {
+      if (rotateState) {
+        handleRotateMove(ev);
+        return;
+      }
+      if (!dragState) return;
+      const dx = ev.clientX - dragState.anchorX;
+      const dy = ev.clientY - dragState.anchorY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragState.moved = true;
+
+      dragState.group.forEach(id => {
+        const atom = getAtomById(id);
+        const start = dragState.startPositions[id];
+        atom.x = start.x + dx;
+        atom.y = start.y + dy;
+        positionAtom(atom);
+      });
+      highlightPossibleSnap(dragState.draggedAtomId);
+      updateAllAtomVisuals();
+      updateBonds();
+    });
+
+    workspace.addEventListener('pointerup', finishPointerInteraction);
+    workspace.addEventListener('pointercancel', finishPointerInteraction);
+    workspace.addEventListener('click', () => clearSelection());
+
+    function finishPointerInteraction() {
+      if (rotateState) {
+        clearArmHighlights();
+        if (rotateState.otherAtomId) {
+          attemptSnap(rotateState.otherAtomId);
+        } else {
+          attemptSnap(rotateState.atomId);
+        }
+        rotateState = null;
+      }
+      if (dragState) {
+        dragState.group.forEach(id => getAtomById(id)?.el.classList.remove('dragging'));
+        clearArmHighlights();
+        attemptSnap(dragState.draggedAtomId);
+        dragState = null;
+      }
+      updateAllAtomVisuals();
+      updateBonds();
+    }
+
+    function handleRotateMove(ev) {
+      const pivot = getAtomById(rotateState.pivotAtomId);
+      const pointerAngle = angleFromCenter(pivot, ev.clientX, ev.clientY);
+      const delta = normalizeAngle(pointerAngle - rotateState.startPointerAngle);
+
+      if (rotateState.mode === 'free') {
+        const item = rotateState.startAngles[0];
+        const atom = getAtomById(item.atomId);
+        atom.arms[item.armIndex].angle = item.angle + delta;
+        updateAtomArmVisuals(atom);
+        highlightPossibleSnap(atom.id);
+      } else {
+        const pivotAtom = getAtomById(rotateState.pivotAtomId);
+        const otherAtom = getAtomById(rotateState.otherAtomId);
+        const pivotArm = pivotAtom.arms[rotateState.armIndex];
+        const otherArm = otherAtom.arms[rotateState.otherArmIndex];
+        const pivotStart = rotateState.startAngles.find(a => a.atomId === pivotAtom.id && a.armIndex === pivotArm.index).angle;
+        const otherStart = rotateState.startAngles.find(a => a.atomId === otherAtom.id && a.armIndex === otherArm.index).angle;
+
+        pivotArm.angle = pivotStart + delta;
+        otherArm.angle = otherStart + delta;
+
+        const p1 = getArmTipPosition(pivotAtom, pivotArm);
+        const dist = otherAtom.radius + otherArm.armLength;
+        otherAtom.x = p1.x - Math.cos(otherArm.angle) * dist;
+        otherAtom.y = p1.y - Math.sin(otherArm.angle) * dist;
+
+        const visited = new Set([pivotAtom.id]);
+        rotateAttachedSubtree(otherAtom.id, visited);
+        updateAtomArmVisuals(pivotAtom);
+        updateAllAtomVisuals();
+        highlightPossibleSnap(otherAtom.id);
+      }
+      updateBonds();
+    }
+
+    function rotateAttachedSubtree(atomId, visited) {
+      visited.add(atomId);
+      const atom = getAtomById(atomId);
+      bonds.forEach(bond => {
+        const nextId = bond.aAtomId === atomId ? bond.bAtomId : bond.aAtomId === atomId ? bond.bAtomId : (bond.bAtomId === atomId ? bond.aAtomId : null);
+        if (!nextId || visited.has(nextId)) return;
+        const nextAtom = getAtomById(nextId);
+        const atomArmIndex = bond.aAtomId === atomId ? bond.aArmIndex : bond.bArmIndex;
+        const nextArmIndex = bond.aAtomId === atomId ? bond.bArmIndex : bond.aArmIndex;
+        const arm = atom.arms[atomArmIndex];
+        const nextArm = nextAtom.arms[nextArmIndex];
+        const tip = getArmTipPosition(atom, arm);
+        const dist = nextAtom.radius + nextArm.armLength;
+        nextAtom.x = tip.x - Math.cos(nextArm.angle) * dist;
+        nextAtom.y = tip.y - Math.sin(nextArm.angle) * dist;
+        updateAtomArmVisuals(nextAtom);
+        rotateAttachedSubtree(nextId, visited);
+      });
+    }
+
+    function updateAllAtomVisuals() {
+      atoms.forEach(atom => {
+        positionAtom(atom);
+        updateAtomArmVisuals(atom);
+      });
+    }
+
+    function clearSelection() {
+      selectedAtomId = null;
+      atoms.forEach(a => a.el.style.outline = 'none');
+      formulaOutput.textContent = '–';
+      formulaDetail.textContent = 'Klicke ein Atom oder eine verbundene Gruppe an. Die Formel wird aus allen Atomen des verbundenen Teilchens gebildet.';
+      stabilityText.textContent = 'Noch keine Auswahl.';
+      stabilityLabel.textContent = '–';
+      stabilityDot.className = 'status-dot';
+    }
+
+    function selectAtom(atomId) {
+      selectedAtomId = atomId;
+      atoms.forEach(a => a.el.style.outline = a.id === atomId ? '3px solid rgba(125,211,252,0.9)' : 'none');
+      showFormulaForAtom(atomId);
+    }
+
+    function getConnectedAtomIds(startId) {
+      const visited = new Set();
+      const stack = [startId];
+      while (stack.length) {
+        const id = stack.pop();
+        if (visited.has(id)) continue;
+        visited.add(id);
+        bonds.forEach(b => {
+          if (b.aAtomId === id && !visited.has(b.bAtomId)) stack.push(b.bAtomId);
+          if (b.bAtomId === id && !visited.has(b.aAtomId)) stack.push(b.aAtomId);
+        });
+      }
+      return [...visited];
+    }
+
+    function buildFormula(atomIds) {
+      const counts = new Map();
+      atomIds.map(getAtomById).filter(Boolean).forEach(atom => {
+        counts.set(atom.symbol, (counts.get(atom.symbol) || 0) + 1);
+      });
+
+      const symbols = [...counts.keys()];
+      symbols.sort((a, b) => {
+        if (a === 'C' && b !== 'C') return -1;
+        if (b === 'C' && a !== 'C') return 1;
+        if (a === 'H' && b !== 'H' && counts.has('C')) return -1;
+        if (b === 'H' && a !== 'H' && counts.has('C')) return 1;
+        return a.localeCompare(b, 'de');
+      });
+
+      return symbols.map(s => s + (counts.get(s) > 1 ? subscriptNumber(counts.get(s)) : '')).join('');
+    }
+
+    function isGroupStable(atomIds) {
+      return atomIds.map(getAtomById).filter(Boolean).every(atom => atom.arms.every(arm => !!arm.usedBy));
+    }
+
+    function updateStabilityPanel(atomIds) {
+      const stable = isGroupStable(atomIds);
+      const freeArmCount = atomIds
+        .map(getAtomById)
+        .filter(Boolean)
+        .reduce((sum, atom) => sum + atom.arms.filter(arm => !arm.usedBy).length, 0);
+
+      stabilityText.textContent = stable
+        ? 'Alle Bindungsärmchen der ausgewählten Gruppe sind besetzt. Die Verbindung wird als stabil markiert.'
+        : `Die ausgewählte Gruppe besitzt noch ${freeArmCount} freie Bindungsärmchen und wird daher als nicht vollständig stabil markiert.`;
+      stabilityLabel.textContent = stable ? 'stabil' : 'noch nicht stabil';
+      stabilityDot.className = `status-dot ${stable ? 'stable' : 'unstable'}`;
+    }
+
+    function showFormulaForAtom(atomId) {
+      const group = getConnectedAtomIds(atomId);
+      const formula = buildFormula(group);
+      formulaOutput.textContent = formula;
+      const atomList = group.map(getAtomById).filter(Boolean).map(a => a.symbol).join(', ');
+      formulaDetail.textContent = `Ausgewählte Gruppe: ${group.length} Atom(e) – ${atomList}`;
+      updateStabilityPanel(group);
+    }
+
+    function tryFindSnapCandidate(movedAtomId) {
+      const movedGroupIds = new Set(getConnectedAtomIds(movedAtomId));
+      const movedGroupAtoms = [...movedGroupIds].map(getAtomById).filter(Boolean);
+      const otherAtoms = atoms.filter(a => !movedGroupIds.has(a.id));
+      let best = null;
+
+      movedGroupAtoms.forEach(a1 => {
+        getFreeArms(a1).forEach(arm1 => {
+          const p1 = getArmTipPosition(a1, arm1);
+          otherAtoms.forEach(a2 => {
+            getFreeArms(a2).forEach(arm2 => {
+              const p2 = getArmTipPosition(a2, arm2);
+              const d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+              const threshold = 34 + (a1.radius + a2.radius) * 0.12;
+              if (d < threshold && (!best || d < best.distance)) {
+                best = { a1, arm1, p1, a2, arm2, p2, distance: d };
+              }
+            });
+          });
+        });
+      });
+      return best;
+    }
+
+    function highlightPossibleSnap(movedAtomId) {
+      clearArmHighlights();
+      const candidate = tryFindSnapCandidate(movedAtomId);
+      if (!candidate) return;
+      candidate.arm1.el.classList.add('highlight');
+      candidate.arm2.el.classList.add('highlight');
+    }
+
+    function clearArmHighlights() {
+      atoms.forEach(atom => atom.arms.forEach(arm => arm.el.classList.remove('highlight')));
+    }
+
+    function attemptSnap(movedAtomId) {
+      const candidate = tryFindSnapCandidate(movedAtomId);
+      if (!candidate) return;
+
+      const targetDistance = 8;
+      const dx = candidate.p2.x - candidate.p1.x;
+      const dy = candidate.p2.y - candidate.p1.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      const shiftX = dx - (dx / distance) * targetDistance;
+      const shiftY = dy - (dy / distance) * targetDistance;
+
+      const movedGroupIds = getConnectedAtomIds(movedAtomId);
+      movedGroupIds.forEach(id => {
+        const atom = getAtomById(id);
+        atom.x += shiftX;
+        atom.y += shiftY;
+      });
+
+      createBond(candidate.a1.id, candidate.arm1.index, candidate.a2.id, candidate.arm2.index);
+      updateAllAtomVisuals();
+      updateBonds();
+      if (selectedAtomId) showFormulaForAtom(selectedAtomId);
+    }
+
+    function createBond(aAtomId, aArmIndex, bAtomId, bArmIndex) {
+      const aAtom = getAtomById(aAtomId);
+      const bAtom = getAtomById(bAtomId);
+      if (!aAtom || !bAtom) return;
+      if (aAtomId === bAtomId) return;
+      if (bonds.some(b => (b.aAtomId === aAtomId && b.aArmIndex === aArmIndex) || (b.bAtomId === aAtomId && b.bArmIndex === aArmIndex))) return;
+      if (bonds.some(b => (b.aAtomId === bAtomId && b.aArmIndex === bArmIndex) || (b.bAtomId === bAtomId && b.bArmIndex === bArmIndex))) return;
+
+      const bond = {
+        id: bondIdCounter++,
+        aAtomId,
+        aArmIndex,
+        bAtomId,
+        bArmIndex,
+        lineEl: null,
+        hitEl: null
+      };
+      bonds.push(bond);
+      aAtom.arms[aArmIndex].usedBy = bond.id;
+      bAtom.arms[bArmIndex].usedBy = bond.id;
+      aAtom.arms[aArmIndex].el.classList.add('used');
+      bAtom.arms[bArmIndex].el.classList.add('used');
+
+      const lineEl = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      lineEl.setAttribute('class', 'bond-line');
+      const hitEl = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      hitEl.setAttribute('class', 'bond-hit');
+      hitEl.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        removeBond(bond.id);
+      });
+      bond.lineEl = lineEl;
+      bond.hitEl = hitEl;
+      bondLayer.appendChild(lineEl);
+      bondLayer.appendChild(hitEl);
+      updateAtomArmVisuals(aAtom);
+      updateAtomArmVisuals(bAtom);
+    }
+
+    function removeBond(bondId) {
+      const bond = getBondById(bondId);
+      if (!bond) return;
+      const aAtom = getAtomById(bond.aAtomId);
+      const bAtom = getAtomById(bond.bAtomId);
+      if (aAtom) {
+        aAtom.arms[bond.aArmIndex].usedBy = null;
+        aAtom.arms[bond.aArmIndex].el.classList.remove('used');
+        updateAtomArmVisuals(aAtom);
+      }
+      if (bAtom) {
+        bAtom.arms[bond.bArmIndex].usedBy = null;
+        bAtom.arms[bond.bArmIndex].el.classList.remove('used');
+        updateAtomArmVisuals(bAtom);
+      }
+      bond.lineEl?.remove();
+      bond.hitEl?.remove();
+      bonds = bonds.filter(b => b.id !== bondId);
+      if (selectedAtomId) showFormulaForAtom(selectedAtomId);
+      updateBonds();
+    }
+
+    function updateGroupHighlights() {
+      groupHighlightLayer.innerHTML = '';
+      const visited = new Set();
+      const pad = 26;
+
+      atoms.forEach(atom => {
+        if (visited.has(atom.id)) return;
+        const group = getConnectedAtomIds(atom.id);
+        group.forEach(id => visited.add(id));
+        const groupAtoms = group.map(getAtomById).filter(Boolean);
+        if (!groupAtoms.length) return;
+
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        groupAtoms.forEach(a => {
+          minX = Math.min(minX, a.x - a.radius - a.radius * 0.8);
+          minY = Math.min(minY, a.y - a.radius - a.radius * 0.8);
+          maxX = Math.max(maxX, a.x + a.radius + a.radius * 0.8);
+          maxY = Math.max(maxY, a.y + a.radius + a.radius * 0.8);
+        });
+
+        const box = document.createElement('div');
+        box.className = `atom-group-highlight ${isGroupStable(group) ? 'stable' : 'unstable'}`;
+        box.style.left = `${minX - pad}px`;
+        box.style.top = `${minY - pad}px`;
+        box.style.width = `${maxX - minX + pad * 2}px`;
+        box.style.height = `${maxY - minY + pad * 2}px`;
+        groupHighlightLayer.appendChild(box);
+      });
+    }
+
+    function updateBonds() {
+      const rect = workspace.getBoundingClientRect();
+      bondLayer.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
+
+      bonds.forEach(bond => {
+        const aAtom = getAtomById(bond.aAtomId);
+        const bAtom = getAtomById(bond.bAtomId);
+        if (!aAtom || !bAtom) return;
+        const p1 = getArmTipPosition(aAtom, aAtom.arms[bond.aArmIndex]);
+        const p2 = getArmTipPosition(bAtom, bAtom.arms[bond.bArmIndex]);
+        bond.lineEl.setAttribute('x1', p1.x);
+        bond.lineEl.setAttribute('y1', p1.y);
+        bond.lineEl.setAttribute('x2', p2.x);
+        bond.lineEl.setAttribute('y2', p2.y);
+        bond.hitEl.setAttribute('x1', p1.x);
+        bond.hitEl.setAttribute('y1', p1.y);
+        bond.hitEl.setAttribute('x2', p2.x);
+        bond.hitEl.setAttribute('y2', p2.y);
+      });
+
+      updateGroupHighlights();
+    }
+
+    function deleteAtom(atomId) {
+      const group = getConnectedAtomIds(atomId);
+      const bondIdsToRemove = bonds.filter(b => group.includes(b.aAtomId) || group.includes(b.bAtomId)).map(b => b.id);
+      bondIdsToRemove.forEach(removeBond);
+      group.forEach(id => {
+        const atom = getAtomById(id);
+        atom?.el.remove();
+        atoms = atoms.filter(a => a.id !== id);
+      });
+      clearSelection();
+      updateCounts();
+      updateBonds();
+    }
+
+    function updateCounts() {
+      countBadge.textContent = `${atoms.length} Atom${atoms.length === 1 ? '' : 'e'} auf der Fläche`;
+    }
+
+    function distributeAtoms() {
+      const rect = workspace.getBoundingClientRect();
+      const cols = Math.max(3, Math.floor(rect.width / 140));
+      const startX = 100;
+      const startY = 110;
+      const stepX = Math.max(120, rect.width / cols);
+      const stepY = 130;
+      atoms.forEach((atom, index) => {
+        atom.x = Math.min(rect.width - 70, startX + (index % cols) * stepX);
+        atom.y = Math.min(rect.height - 70, startY + Math.floor(index / cols) * stepY);
+      });
+      updateAllAtomVisuals();
+      updateBonds();
+    }
+
+    function clearWorkspace() {
+      atoms.forEach(a => a.el.remove());
+      bonds.forEach(b => {
+        b.lineEl?.remove();
+        b.hitEl?.remove();
+      });
+      atoms = [];
+      bonds = [];
+      clearSelection();
+      updateCounts();
+      updateBonds();
+    }
+
+    function showQR() {
+      const url = window.location.href;
+      currentUrl.textContent = url;
+      qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(url)}`;
+      qrModal.classList.add('open');
+    }
+
+    document.getElementById('btnAddSelected').addEventListener('click', () => {
+      const selected = ELEMENTS.find(e => e.symbol === atomSelect.value);
+      if (selected) addAtom(selected);
+    });
+
+    document.getElementById('btnCenter').addEventListener('click', distributeAtoms);
+    document.getElementById('btnClear').addEventListener('click', clearWorkspace);
+    document.getElementById('btnFormula').addEventListener('click', () => {
+      if (selectedAtomId) showFormulaForAtom(selectedAtomId);
+    });
+    document.getElementById('btnDeleteSelection').addEventListener('click', () => {
+      if (selectedAtomId) deleteAtom(selectedAtomId);
+    });
+    document.getElementById('btnQR').addEventListener('click', showQR);
+    document.getElementById('btnCloseQR').addEventListener('click', () => qrModal.classList.remove('open'));
+    qrModal.addEventListener('click', (ev) => {
+      if (ev.target === qrModal) qrModal.classList.remove('open');
+    });
+
+    window.addEventListener('resize', () => {
+      updateAllAtomVisuals();
+      updateBonds();
+    });
+
+    createPalette();
+    atomSelect.value = 'O';
+
+    addAtom(ELEMENTS.find(e => e.symbol === 'Mg'));
+    addAtom(ELEMENTS.find(e => e.symbol === 'O'));
+    addAtom(ELEMENTS.find(e => e.symbol === 'H'));
+    addAtom(ELEMENTS.find(e => e.symbol === 'H'));
+    addAtom(ELEMENTS.find(e => e.symbol === 'Na'));
+    addAtom(ELEMENTS.find(e => e.symbol === 'Cl'));
+    distributeAtoms();
+  </script>
+</body>
+</html>
