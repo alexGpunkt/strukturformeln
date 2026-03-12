@@ -659,26 +659,29 @@
 
   <script>
     const ELEMENTS = [
-      { symbol: 'H', name: 'Wasserstoff', valency: 1, radius: 26, color: '#60a5fa', category: 'Erste 18 Elemente', order: 1 },
-      { symbol: 'He', name: 'Helium', valency: 0, radius: 22, color: '#94a3b8', category: 'Erste 18 Elemente', order: 2 },
-      { symbol: 'Li', name: 'Lithium', valency: 1, radius: 34, color: '#14b8a6', category: 'Erste 18 Elemente', order: 3 },
-      { symbol: 'Be', name: 'Beryllium', valency: 2, radius: 32, color: '#2dd4bf', category: 'Erste 18 Elemente', order: 4 },
-      { symbol: 'B', name: 'Bor', valency: 3, radius: 30, color: '#f59e0b', category: 'Erste 18 Elemente', order: 5 },
-      { symbol: 'C', name: 'Kohlenstoff', valency: 4, radius: 31, color: '#64748b', category: 'Erste 18 Elemente', order: 6 },
-      { symbol: 'N', name: 'Stickstoff', valency: 3, radius: 29, color: '#7c3aed', category: 'Erste 18 Elemente', order: 7 },
-      { symbol: 'O', name: 'Sauerstoff', valency: 2, radius: 28, color: '#ef4444', category: 'Erste 18 Elemente', order: 8 },
-      { symbol: 'F', name: 'Fluor', valency: 1, radius: 27, color: '#22c55e', category: 'Erste 18 Elemente', order: 9 },
-      { symbol: 'Ne', name: 'Neon', valency: 0, radius: 24, color: '#94a3b8', category: 'Erste 18 Elemente', order: 10 },
-      { symbol: 'Na', name: 'Natrium', valency: 1, radius: 37, color: '#0ea5e9', category: 'Erste 18 Elemente', order: 11 },
-      { symbol: 'Mg', name: 'Magnesium', valency: 2, radius: 35, color: '#06b6d4', category: 'Erste 18 Elemente', order: 12 },
-      { symbol: 'Al', name: 'Aluminium', valency: 3, radius: 34, color: '#38bdf8', category: 'Erste 18 Elemente', order: 13 },
-      { symbol: 'Si', name: 'Silicium', valency: 4, radius: 33, color: '#a78bfa', category: 'Erste 18 Elemente', order: 14 },
-      { symbol: 'P', name: 'Phosphor', valency: 3, radius: 32, color: '#f97316', category: 'Erste 18 Elemente', order: 15 },
-      { symbol: 'S', name: 'Schwefel', valency: 2, radius: 31, color: '#facc15', category: 'Erste 18 Elemente', order: 16 },
-      { symbol: 'Cl', name: 'Chlor', valency: 1, radius: 30, color: '#22c55e', category: 'Erste 18 Elemente', order: 17 },
-      { symbol: 'Ar', name: 'Argon', valency: 0, radius: 27, color: '#94a3b8', category: 'Erste 18 Elemente', order: 18 },
-      { symbol: 'Br', name: 'Brom', valency: 1, radius: 34, color: '#16a34a', category: 'Wichtige Säurebildner / Ergänzung', order: 35 },
-      { symbol: 'I', name: 'Iod', valency: 1, radius: 38, color: '#15803d', category: 'Wichtige Säurebildner / Ergänzung', order: 53 }
+      { key: 'H_1', symbol: 'H', name: 'Wasserstoff', valency: 1, radius: 26, color: '#60a5fa', category: 'Erste 18 Elemente', order: 1 },
+      { key: 'He_0', symbol: 'He', name: 'Helium', valency: 0, radius: 22, color: '#94a3b8', category: 'Erste 18 Elemente', order: 2 },
+      { key: 'Li_1', symbol: 'Li', name: 'Lithium', valency: 1, radius: 34, color: '#14b8a6', category: 'Erste 18 Elemente', order: 3 },
+      { key: 'Be_2', symbol: 'Be', name: 'Beryllium', valency: 2, radius: 32, color: '#2dd4bf', category: 'Erste 18 Elemente', order: 4 },
+      { key: 'B_3', symbol: 'B', name: 'Bor', valency: 3, radius: 30, color: '#f59e0b', category: 'Erste 18 Elemente', order: 5 },
+      { key: 'C_4', symbol: 'C', name: 'Kohlenstoff', valency: 4, radius: 31, color: '#64748b', category: 'Erste 18 Elemente', order: 6 },
+      { key: 'N_3', symbol: 'N', name: 'Stickstoff', valency: 3, radius: 29, color: '#7c3aed', category: 'Erste 18 Elemente', order: 7 },
+      { key: 'N_5', symbol: 'N', name: 'Stickstoff', valency: 5, radius: 29, color: '#7c3aed', category: 'Variable Wertigkeiten', order: 70 },
+      { key: 'O_2', symbol: 'O', name: 'Sauerstoff', valency: 2, radius: 28, color: '#ef4444', category: 'Erste 18 Elemente', order: 8 },
+      { key: 'F_1', symbol: 'F', name: 'Fluor', valency: 1, radius: 27, color: '#22c55e', category: 'Erste 18 Elemente', order: 9 },
+      { key: 'Ne_0', symbol: 'Ne', name: 'Neon', valency: 0, radius: 24, color: '#94a3b8', category: 'Erste 18 Elemente', order: 10 },
+      { key: 'Na_1', symbol: 'Na', name: 'Natrium', valency: 1, radius: 37, color: '#0ea5e9', category: 'Erste 18 Elemente', order: 11 },
+      { key: 'Mg_2', symbol: 'Mg', name: 'Magnesium', valency: 2, radius: 35, color: '#06b6d4', category: 'Erste 18 Elemente', order: 12 },
+      { key: 'Al_3', symbol: 'Al', name: 'Aluminium', valency: 3, radius: 34, color: '#38bdf8', category: 'Erste 18 Elemente', order: 13 },
+      { key: 'Si_4', symbol: 'Si', name: 'Silicium', valency: 4, radius: 33, color: '#a78bfa', category: 'Erste 18 Elemente', order: 14 },
+      { key: 'P_3', symbol: 'P', name: 'Phosphor', valency: 3, radius: 32, color: '#f97316', category: 'Erste 18 Elemente', order: 15 },
+      { key: 'P_5', symbol: 'P', name: 'Phosphor', valency: 5, radius: 32, color: '#f97316', category: 'Variable Wertigkeiten', order: 71 },
+      { key: 'S_2', symbol: 'S', name: 'Schwefel', valency: 2, radius: 31, color: '#facc15', category: 'Erste 18 Elemente', order: 16 },
+      { key: 'S_6', symbol: 'S', name: 'Schwefel', valency: 6, radius: 31, color: '#facc15', category: 'Variable Wertigkeiten', order: 72 },
+      { key: 'Cl_1', symbol: 'Cl', name: 'Chlor', valency: 1, radius: 30, color: '#22c55e', category: 'Erste 18 Elemente', order: 17 },
+      { key: 'Ar_0', symbol: 'Ar', name: 'Argon', valency: 0, radius: 27, color: '#94a3b8', category: 'Erste 18 Elemente', order: 18 },
+      { key: 'Br_1', symbol: 'Br', name: 'Brom', valency: 1, radius: 34, color: '#16a34a', category: 'Wichtige Säurebildner / Ergänzung', order: 35 },
+      { key: 'I_1', symbol: 'I', name: 'Iod', valency: 1, radius: 38, color: '#15803d', category: 'Wichtige Säurebildner / Ergänzung', order: 53 }
     ];
 
     const workspace = document.getElementById('workspace');
@@ -742,7 +745,7 @@
           .sort((a, b) => a.order - b.order)
           .forEach(element => {
             const option = document.createElement('option');
-            option.value = element.symbol;
+            option.value = element.key;
             option.textContent = `${element.symbol} – ${element.name} (W ${element.valency})`;
             optgroup.appendChild(option);
 
@@ -1383,7 +1386,7 @@
     }
 
     document.getElementById('btnAddSelected').addEventListener('click', () => {
-      const selected = ELEMENTS.find(e => e.symbol === atomSelect.value);
+      const selected = ELEMENTS.find(e => e.key === atomSelect.value);
       if (selected) addAtom(selected);
     });
 
@@ -1407,14 +1410,14 @@
     });
 
     createPalette();
-    atomSelect.value = 'O';
+    atomSelect.value = 'O_2';
 
-    addAtom(ELEMENTS.find(e => e.symbol === 'Mg'));
-    addAtom(ELEMENTS.find(e => e.symbol === 'O'));
-    addAtom(ELEMENTS.find(e => e.symbol === 'H'));
-    addAtom(ELEMENTS.find(e => e.symbol === 'H'));
-    addAtom(ELEMENTS.find(e => e.symbol === 'Na'));
-    addAtom(ELEMENTS.find(e => e.symbol === 'Cl'));
+    addAtom(ELEMENTS.find(e => e.key === 'Mg_2'));
+    addAtom(ELEMENTS.find(e => e.key === 'O_2'));
+    addAtom(ELEMENTS.find(e => e.key === 'H_1'));
+    addAtom(ELEMENTS.find(e => e.key === 'H_1'));
+    addAtom(ELEMENTS.find(e => e.key === 'Na_1'));
+    addAtom(ELEMENTS.find(e => e.key === 'Cl_1'));
     distributeAtoms();
   </script>
 </body>
